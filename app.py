@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -8,6 +11,126 @@ from scipy import sparse
 from sklearn.metrics.pairwise import cosine_similarity
 
 MODEL_DIR = Path("model")
+
+BG_CREAM = "#F7F0E1"
+CARD_IVORY = "#FFFAF0"
+ACCENT_BURGUNDY = "#8C2F39"
+ACCENT_GOLD = "#B8863B"
+TEXT_BROWN = "#4A3428"
+TEXT_MUTED = "#6E5243"
+
+
+def apply_cinema_theme() -> None:
+    """Apply classic cinema styling with warm cream, ivory, burgundy, gold, and brown."""
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background-color: {BG_CREAM};
+            color: {TEXT_BROWN};
+        }}
+        .block-container {{
+            max-width: 980px;
+            padding-top: 1.75rem;
+            padding-bottom: 2.5rem;
+        }}
+        h1, h2, h3, h4, p, li, label, span, div {{
+            color: {TEXT_BROWN};
+        }}
+        .cinema-hero {{
+            background-color: {CARD_IVORY};
+            border: 1.5px solid {ACCENT_GOLD};
+            border-left: 6px solid {ACCENT_BURGUNDY};
+            border-radius: 10px;
+            padding: 1.15rem 1.35rem;
+            margin-bottom: 0.9rem;
+        }}
+        .cinema-hero h1 {{
+            color: {ACCENT_BURGUNDY};
+            font-size: 1.85rem;
+            margin: 0 0 0.4rem 0;
+        }}
+        .cinema-hero p {{
+            color: {TEXT_BROWN};
+            font-size: 0.98rem;
+            line-height: 1.55;
+            margin: 0;
+        }}
+        .cinema-card {{
+            background-color: {CARD_IVORY};
+            border: 1px solid {ACCENT_GOLD};
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.75rem;
+        }}
+        .flow-box {{
+            background-color: {BG_CREAM};
+            border: 1px solid {ACCENT_GOLD};
+            border-radius: 8px;
+            padding: 0.75rem 0.9rem;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: {TEXT_BROWN};
+        }}
+        div.stButton > button {{
+            background-color: {CARD_IVORY};
+            color: {ACCENT_BURGUNDY};
+            border: 1px solid {ACCENT_GOLD};
+            border-radius: 999px;
+            padding: 0.3rem 0.95rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }}
+        div.stButton > button:hover {{
+            background-color: {ACCENT_BURGUNDY};
+            color: {CARD_IVORY};
+            border-color: {ACCENT_BURGUNDY};
+        }}
+        div[data-testid="stMetric"] {{
+            background-color: {CARD_IVORY};
+            border: 1px solid {ACCENT_GOLD};
+            border-radius: 8px;
+            padding: 0.75rem 0.9rem;
+        }}
+        div[data-testid="stMetricLabel"] p {{
+            color: {TEXT_MUTED};
+            font-weight: 600;
+        }}
+        div[data-testid="stMetricValue"] {{
+            color: {ACCENT_BURGUNDY};
+        }}
+        div[data-testid="stExpander"] {{
+            background-color: {CARD_IVORY};
+            border: 1px solid {ACCENT_GOLD};
+            border-radius: 8px;
+        }}
+        button[data-baseweb="tab"] {{
+            color: {TEXT_BROWN};
+            font-weight: 600;
+        }}
+        button[data-baseweb="tab"][aria-selected="true"] {{
+            color: {ACCENT_BURGUNDY};
+            border-bottom-color: {ACCENT_BURGUNDY};
+        }}
+        div[data-testid="stAlert"] {{
+            background-color: {CARD_IVORY};
+            border: 1px solid {ACCENT_GOLD};
+            color: {TEXT_BROWN};
+        }}
+        @media (max-width: 640px) {{
+            .block-container {{
+                padding-left: 0.9rem;
+                padding-right: 0.9rem;
+                padding-top: 1.1rem;
+            }}
+            .cinema-hero h1 {{
+                font-size: 1.45rem;
+            }}
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 @st.cache_resource
@@ -105,32 +228,222 @@ def get_user_recommendations(
     return merged
 
 
+def build_epoch_error_figure(eval_results: dict):
+    """Render epoch RMSE curves using the warm cinema palette (no black colors)."""
+    val_curves: dict = eval_results.get("val_curves", {})
+    train_history: list[float] = eval_results.get("train_rmse_history", [])
+
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2), facecolor=BG_CREAM)
+    palette = [ACCENT_GOLD, ACCENT_BURGUNDY, "#6E5243"]
+
+    for ax in axes:
+        ax.set_facecolor(CARD_IVORY)
+        ax.tick_params(colors=TEXT_BROWN, labelsize=9)
+        ax.xaxis.label.set_color(TEXT_BROWN)
+        ax.yaxis.label.set_color(TEXT_BROWN)
+        ax.title.set_color(ACCENT_BURGUNDY)
+        for spine in ax.spines.values():
+            spine.set_color(ACCENT_GOLD)
+        ax.grid(True, color=ACCENT_GOLD, alpha=0.25, linestyle="--")
+
+    for idx, (n_factors, curve) in enumerate(val_curves.items()):
+        epochs = range(1, len(curve) + 1)
+        color = palette[idx % len(palette)]
+        axes[0].plot(
+            epochs,
+            curve,
+            marker="o",
+            markersize=3,
+            linewidth=2,
+            color=color,
+            label=f"factors={n_factors}",
+        )
+    axes[0].set_title("Validasi RMSE per Epoch", fontsize=11, fontweight="bold")
+    axes[0].set_xlabel("Epoch")
+    axes[0].set_ylabel("RMSE")
+    legend = axes[0].legend(facecolor=CARD_IVORY, edgecolor=ACCENT_GOLD, fontsize=8.5)
+    for text in legend.get_texts():
+        text.set_color(TEXT_BROWN)
+
+    final_epochs = range(1, len(train_history) + 1)
+    axes[1].plot(
+        final_epochs,
+        train_history,
+        marker="o",
+        markersize=4,
+        linewidth=2.2,
+        color=ACCENT_BURGUNDY,
+    )
+    axes[1].set_title("RMSE Latih per Epoch (Model Final)", fontsize=11, fontweight="bold")
+    axes[1].set_xlabel("Epoch")
+    axes[1].set_ylabel("RMSE")
+
+    plt.tight_layout()
+    return fig
+
+
+@st.dialog("Panduan Pengguna & Cara Kerja Sistem", width="large")
+def show_user_guide(artifacts: dict) -> None:
+    """Display an easy-to-understand guide covering purpose, usage, models, and metrics."""
+    movies_count = len(artifacts["movies_df"])
+    users_count = len(artifacts["user_to_idx"])
+    eval_results = artifacts["eval_results"]
+    n_train = eval_results["n_train"]
+    n_test = eval_results["n_test"]
+    total_ratings = n_train + n_test
+    baseline = eval_results["baseline"]
+    model_test = eval_results["model_test"]
+    best_params = eval_results["best_params"]
+    mean_rating = eval_results["baseline_mean_rating"]
+    tfidf_shape = artifacts["tfidf_matrix"].shape
+
+    st.markdown(
+        f"""
+        #### 1. Apa ini?
+        Aplikasi ini adalah **Sistem Rekomendasi Film** yang membantu Anda menemukan tontonan baru
+        dengan dua cara: mencari film yang ceritanya mirip, dan memperkirakan film yang paling cocok
+        dengan selera pengguna berdasarkan riwayat rating.
+
+        > **Catatan penting:** Seluruh model di aplikasi ini **dilatih sendiri** menggunakan Python
+        (`scikit-learn` dan `NumPy`) dari dataset film, lalu hasilnya disimpan di folder `model/`.
+        Aplikasi ini **tidak memanggil API AI eksternal** (seperti ChatGPT/Gemini).
+        """
+    )
+
+    st.markdown(
+        """
+        #### 2. Cara Pakai
+        - **Tab "Film Mirip"**: Pilih judul film yang Anda suka, lalu sistem langsung menampilkan 10 film paling mirip.
+          - **Skor Kemiripan** bernilai `0.00` sampai `1.00`. Makin mendekati `1.00`, makin mirip sinopsis, genre, dan kata kuncinya.
+        - **Tab "Rekomendasi untuk User"**: Pilih ID user, lalu sistem menampilkan 10 film yang **belum pernah ia rating** dengan perkiraan skor tertinggi.
+          - **Prediksi Rating** berada pada skala `0.50` sampai `5.00` (perkiraan seberapa suka user terhadap film tersebut).
+        - **Tab "Evaluasi Model"**: Menampilkan perbandingan tingkat kesalahan model terhadap tebakan rata-rata (baseline) serta grafik proses belajar model.
+        """
+    )
+
+    st.markdown(
+        """
+        #### 3. Kategori: Learning (dan Bedanya dengan Searching)
+        - Proyek ini masuk kategori **Learning**, bukan sekadar **Searching**.
+        - **Searching** hanya mencocokkan kata atau syarat yang sudah ditulis persis (misalnya mencari film berjudul *"Toy Story"*).
+        - **Learning** belajar pola dari ribuan contoh rating agar bisa **memperkirakan** rating untuk pasangan user dan film yang belum pernah bertemu sebelumnya.
+        """
+    )
+
+    st.markdown(
+        f"""
+        #### 4. Knowledge Base (Data yang Dipelajari)
+        - Sumber data: **The Movies Dataset (Kaggle)**.
+        - Setelah dibersihkan (membuang ID tidak valid & duplikat, mengisi sinopsis kosong, mengekstrak nama genre & keyword, lalu menyamakan ID film dengan daftar rating), data yang dipakai berjumlah:
+          - **{movies_count:,} film**
+          - **{users_count:,} user**
+          - **{total_ratings:,} rating**
+        - Dari data ini, sistem mempelajari dua hal: profil kata kunci tiap film dan pola selera tersembunyi tiap user.
+        """
+    )
+
+    st.markdown(
+        f"""
+        #### 5. Cara Kerja Model & Diagram Alur
+        - **Content-Based (TF-IDF + Cosine Similarity)**: menggabungkan sinopsis, genre, dan keyword menjadi teks, mengubahnya menjadi bobot kata (`{tfidf_shape[0]:,} x {tfidf_shape[1]:,}`), lalu mengukur kemiripan sudut antar film.
+        - **Collaborative Filtering (Matrix Factorization)**: memecah tabel rating menjadi ciri tersembunyi (faktor laten) user dan film, ditambah bias masing-masing.
+        """
+    )
+    st.markdown(
+        """
+        <div class="flow-box">
+        <b>Alur Content-Based:</b><br>
+        [Sinopsis + Genre + Keyword] &rarr; [Matriks TF-IDF] &rarr; [Cosine Similarity] &rarr; [10 Film Termirip]<br><br>
+        <b>Alur Collaborative (Learning):</b><br>
+        [Data Rating 80% Latih] &rarr; [Matrix Factorization + SGD] &rarr; [Prediksi Rating Film Belum Ditonton] &rarr; [10 Rekomendasi Terbaik]
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown(
+        f"""
+        #### 6. Algoritma yang Digunakan
+        > **Penegasan:** Algoritma *learning* utama pada aplikasi ini adalah **Matrix Factorization dengan SGD**.
+        > Sedangkan **RMSE** dan **MAE** adalah **ukuran evaluasi** (alat ukur besar kesalahan), **bukan algoritma**.
+
+        - **TF-IDF**:
+          - *Fungsi*: memberi bobot tinggi pada kata khas dan bobot rendah pada kata umum.
+          - *Dipakai di*: Tab **Film Mirip**.
+          - *Contoh sederhana*: kata *"mainan"* yang sering muncul di sinopsis *Toy Story* diberi bobot lebih tinggi daripada kata *"dan"*.
+        - **Cosine Similarity**:
+          - *Fungsi*: mengukur kemiripan arah dua daftar bobot TF-IDF film.
+          - *Dipakai di*: Tab **Film Mirip**.
+          - *Contoh sederhana*: jika dua film sama-sama punya bobot tinggi pada *"animasi"* dan *"mainan"*, skor kemiripannya tinggi.
+        - **Matrix Factorization**:
+          - *Fungsi*: mempelajari ciri tersembunyi selera user dan karakter film dari data rating.
+          - *Dipakai di*: Tab **Rekomendasi untuk User**.
+          - *Contoh sederhana*: tanpa diberi label manual, model menangkap bahwa User A cenderung suka film aksi berdurasi cepat dan memberi prediksi skor tinggi untuk film sejenis.
+        - **SGD (Stochastic Gradient Descent)**:
+          - *Fungsi*: melatih parameter Matrix Factorization langkah demi langkah setiap melihat satu rating agar kesalahannya makin kecil.
+          - *Dipakai di*: Proses pelatihan untuk Tab **Rekomendasi untuk User**.
+          - *Contoh sederhana*: jika model menebak rating `3.2` padahal aslinya `4.5`, SGD menggeser bobot user dan film sedikit ke atas agar tebakan berikutnya lebih tepat.
+        """
+    )
+
+    st.markdown(
+        f"""
+        #### 7. Evaluasi Model
+        - Data rating dibagi menjadi **80% data latih (`{n_train:,}` rating)** dan **20% data uji (`{n_test:,}` rating)**.
+        - **RMSE** (*Root Mean Squared Error*) dan **MAE** (*Mean Absolute Error*) mengukur rata-rata selisih antara prediksi dan rating asli — **makin kecil angkanya, makin akurat**.
+        - **Baseline** adalah tebakan polos yang selalu menebak rata-rata rating data latih (**`{mean_rating:.4f}`**):
+          - Baseline: **RMSE = `{baseline['rmse']:.4f}`**, **MAE = `{baseline['mae']:.4f}`**
+          - Matrix Factorization SGD (`factors={best_params['n_factors']}`, `epochs={best_params['n_epochs']}`): **RMSE = `{model_test['rmse']:.4f}`**, **MAE = `{model_test['mae']:.4f}`**
+        """
+    )
+
+    st.markdown(
+        """
+        #### 8. Keterbatasan Sistem
+        - **User baru yang belum punya rating (*cold-start*)**: model collaborative belum mengenal selera user baru sehingga belum bisa memberi rekomendasi personal (prediksi kembali ke nilai rata-rata umum).
+        - **Film baru tanpa rating**: belum memiliki faktor laten terlatih, sehingga lebih mengandalkan tab **Film Mirip** jika sinopsis dan genrenya tersedia.
+        """
+    )
+
+
 def main() -> None:
     st.set_page_config(
         page_title="Sistem Rekomendasi Film",
         page_icon="🎬",
-        layout="wide",
+        layout="centered",
     )
-
-    st.title("🎬 Sistem Rekomendasi Film")
-    st.caption(
-        "Content-Based Filtering (TF-IDF + Cosine Similarity) & "
-        "Collaborative Filtering (Matrix Factorization SGD)"
-    )
+    apply_cinema_theme()
 
     artifacts = load_artifacts()
     movies_df: pd.DataFrame = artifacts["movies_df"]
     eval_results: dict = artifacts["eval_results"]
+
+    st.markdown(
+        """
+        <div class="cinema-hero">
+            <h1>🎬 Sistem Rekomendasi Film</h1>
+            <p>
+                Aplikasi ini membantu Anda menemukan film serupa berdasarkan sinopsis, genre,
+                dan kata kunci, serta memprediksi film pilihan sesuai riwayat rating pengguna.
+                Seluruh model dilatih mandiri dari dataset film dan dimuat langsung tanpa melatih ulang.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if st.button("📖 Panduan & Cara Kerja"):
+        show_user_guide(artifacts)
 
     tab1, tab2, tab3 = st.tabs(
         ["Film Mirip", "Rekomendasi untuk User", "Evaluasi Model"]
     )
 
     with tab1:
-        st.subheader("Cari Film Mirip (Content-Based Filtering)")
+        st.subheader("Cari Film Mirip (Content-Based)")
         st.write(
-            "Memilih 10 film paling mirip berdasarkan kemiripan sinopsis, genre, "
-            "dan keyword menggunakan TF-IDF dan cosine similarity."
+            "Menampilkan 10 film paling mirip berdasarkan kemiripan sinopsis, genre, "
+            "dan keyword menggunakan TF-IDF serta cosine similarity."
         )
 
         movie_options = movies_df.index.tolist()
@@ -167,10 +480,10 @@ def main() -> None:
         st.dataframe(display_recs, width="stretch", hide_index=True)
 
     with tab2:
-        st.subheader("Rekomendasi Film untuk User (Collaborative Filtering)")
+        st.subheader("Rekomendasi untuk User (Collaborative)")
         st.write(
-            "Memprediksi rating film yang belum pernah ditonton/dirating oleh user "
-            "menggunakan Matrix Factorization (bias user, bias film, dan faktor laten)."
+            "Memperkirakan rating film yang belum pernah dirating oleh user "
+            "menggunakan Matrix Factorization yang dilatih dengan SGD."
         )
 
         user_ids = sorted(artifacts["user_to_idx"].keys())
@@ -226,16 +539,16 @@ def main() -> None:
         )
 
         st.caption(
-            f"Data latih: {eval_results['n_train']} rating | "
-            f"Data uji: {eval_results['n_test']} rating | "
+            f"Data latih: {eval_results['n_train']:,} rating | "
+            f"Data uji: {eval_results['n_test']:,} rating | "
             f"Rata-rata rating latih (baseline): {eval_results['baseline_mean_rating']:.4f} | "
             f"Model terbaik: factors={best_params['n_factors']}, epochs={best_params['n_epochs']}"
         )
 
         st.markdown("#### Grafik Error per Epoch")
-        epoch_img = MODEL_DIR / "epoch_error.png"
-        if epoch_img.exists():
-            st.image(str(epoch_img), width="stretch")
+        fig = build_epoch_error_figure(eval_results)
+        st.pyplot(fig, width="stretch")
+        plt.close(fig)
 
         st.markdown("#### Hasil Tuning Hyperparameter (Data Validasi)")
         tuning_df = pd.DataFrame(eval_results["tuning_results"])

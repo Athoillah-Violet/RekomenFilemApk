@@ -60,6 +60,37 @@
 - [x] Hasil evaluasi
 - [x] Kelebihan, kekurangan (misalnya user baru belum punya rating), dan demo
 
+## Tahap 9: Tampilan dan panduan pengguna
+Jangan mengubah model atau angka evaluasi.
+
+### Tema
+- [x] Atur `.streamlit/config.toml`: latar #F7F0E1, kartu #FFFAF0, aksen #8C2F39, teks #4A3428
+- [x] Aksen tambahan emas #B8863B, tanpa warna hitam (termasuk grafik)
+- [x] Nuansa bioskop klasik, rapi, dan nyaman dibaca di HP
+
+### Halaman awal
+- [x] Judul dan penjelasan 2-3 kalimat tentang web ini
+- [x] Tombol kecil dan elegan (bukan tombol besar) yang membuka `st.dialog`
+
+### Isi penjelasan (bahasa sederhana untuk orang awam)
+- [x] "Apa ini?": tujuan aplikasi
+- [x] "Cara pakai": langkah untuk tiap tab, arti skor kemiripan dan prediksi rating
+- [x] "Kategori": Learning, dan bedanya dengan Searching
+- [x] "Knowledge base": dataset Kaggle, jumlah data, pembersihan, pola hasil belajar
+- [x] "Cara kerja model": TF-IDF, cosine similarity, matrix factorization, diagram alur
+- [x] "Evaluasi": data latih dan uji, RMSE, MAE, baseline
+- [x] "Keterbatasan": user baru belum punya rating
+- [x] Jelaskan bahwa model dilatih sendiri, bukan memanggil API AI
+- [x] "Algoritma": TF-IDF, Cosine Similarity, Matrix Factorization, dan SGD,
+      masing-masing berisi fungsi, dipakai di tab mana, dan contoh sederhana
+- [x] Tegaskan algoritma learning utama: Matrix Factorization dengan SGD;
+      RMSE dan MAE adalah ukuran evaluasi, bukan algoritma
+
+### Pengecekan
+- [x] Semua angka diambil dari file hasil di `model/`, bukan dikarang
+- [x] Uji lokal, lalu push ke GitHub dan cek web yang sudah online
+
+
 ## Catatan progres
 | Tanggal | Tahap | Yang dikerjakan | Kendala |
 |---|---|---|---|
@@ -71,3 +102,4 @@
 | 2026-12-08 | Tahap 6 | Menambahkan penyimpanan artefak aplikasi (`tfidf_matrix.npz`, `movies_meta.json`, `user_rated_movies.json`) di `train.py`, membuat `app.py` dengan 3 tab ("Film Mirip", "Rekomendasi untuk User", "Evaluasi Model") yang memuat model tersimpan tanpa melatih ulang, serta menguji dengan `streamlit run app.py` dan `AppTest`. | Tidak ada. |
 | 2026-12-08 | Tahap 7 | Membuat `.gitignore` (mengecualikan `data/`, `archive/`, `credits.csv/`), memverifikasi ukuran total `model/` sebesar ~8,63 MB (aman untuk GitHub) dan `app.py` tidak membutuhkan `data/`, lalu mengunggah kode & artefak `model/` ke `https://github.com/Athoillah-Violet/RekomenFilemApk.git` (`main`). Deploy di Streamlit Community Cloud menunggu langkah manual pemilik proyek. | Tidak ada. |
 | 2026-12-08 | Tahap 8 | Menyusun materi presentasi lengkap di `PRESENTASI.md` (masalah & tujuan, dataset & pembersihan, cara kerja kedua model, hasil evaluasi & tuning, serta kelebihan/kekurangan dan alur demo). Deploy Streamlit Community Cloud juga dikonfirmasi berhasil oleh pemilik proyek. | Tidak ada. |
+| 2026-12-08 | Tahap 9 | Mengatur tema bioskop klasik (`#F7F0E1`, `#FFFAF0`, `#8C2F39`, `#B8863B`, `#4A3428`) di `.streamlit/config.toml` dan `app.py` (termasuk grafik error per epoch tanpa warna hitam), menambahkan hero penjelasan & tombol kecil `st.dialog` berisi panduan lengkap untuk orang awam dengan angka dinamis dari `model/`, menambahkan `matplotlib` ke `requirements.txt`, menguji lokal dengan `AppTest`, dan push ke GitHub. | Tidak ada (verifikasi tampilan live di Streamlit Community Cloud menunggu auto-redeploy). |
