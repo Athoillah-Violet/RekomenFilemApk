@@ -51,14 +51,14 @@
 - [x] Pastikan file di `model/` cukup kecil untuk GitHub dan ikut diunggah
 - [x] Pastikan `app.py` tidak membutuhkan folder `data/`
 - [x] Unggah ke GitHub (https://github.com/Athoillah-Violet/RekomenFilemApk.git)
-- [ ] Deploy di Streamlit Community Cloud (dilakukan manual)
+- [x] Deploy di Streamlit Community Cloud (dilakukan manual)
 
 ## Tahap 8: Presentasi
-- [ ] Masalah dan tujuan
-- [ ] Dataset dan pembersihan
-- [ ] Cara kerja kedua model
-- [ ] Hasil evaluasi
-- [ ] Kelebihan, kekurangan (misalnya user baru belum punya rating), dan demo
+- [x] Masalah dan tujuan
+- [x] Dataset dan pembersihan
+- [x] Cara kerja kedua model
+- [x] Hasil evaluasi
+- [x] Kelebihan, kekurangan (misalnya user baru belum punya rating), dan demo
 
 ## Catatan progres
 | Tanggal | Tahap | Yang dikerjakan | Kendala |
@@ -70,3 +70,4 @@
 | 2026-12-08 | Tahap 5 | Melakukan tuning faktor (`10, 20, 40`) dan epoch (`15, 25, 35`) pada data validasi dari data latih (terbaik: `factors=20, epochs=15`, `val_RMSE=0.8790`). Evaluasi pada data uji: Model (`RMSE=0.8827`, `MAE=0.6810`) mengungguli baseline rata-rata latih `3.5403` (`RMSE=1.0501`, `MAE=0.8446`). Hasil dan grafik disimpan di `model/eval_results.json` dan `model/epoch_error.png`. | Tidak ada. |
 | 2026-12-08 | Tahap 6 | Menambahkan penyimpanan artefak aplikasi (`tfidf_matrix.npz`, `movies_meta.json`, `user_rated_movies.json`) di `train.py`, membuat `app.py` dengan 3 tab ("Film Mirip", "Rekomendasi untuk User", "Evaluasi Model") yang memuat model tersimpan tanpa melatih ulang, serta menguji dengan `streamlit run app.py` dan `AppTest`. | Tidak ada. |
 | 2026-12-08 | Tahap 7 | Membuat `.gitignore` (mengecualikan `data/`, `archive/`, `credits.csv/`), memverifikasi ukuran total `model/` sebesar ~8,63 MB (aman untuk GitHub) dan `app.py` tidak membutuhkan `data/`, lalu mengunggah kode & artefak `model/` ke `https://github.com/Athoillah-Violet/RekomenFilemApk.git` (`main`). Deploy di Streamlit Community Cloud menunggu langkah manual pemilik proyek. | Tidak ada. |
+| 2026-12-08 | Tahap 8 | Menyusun materi presentasi lengkap di `PRESENTASI.md` (masalah & tujuan, dataset & pembersihan, cara kerja kedua model, hasil evaluasi & tuning, serta kelebihan/kekurangan dan alur demo). Deploy Streamlit Community Cloud juga dikonfirmasi berhasil oleh pemilik proyek. | Tidak ada. |
