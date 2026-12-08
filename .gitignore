@@ -1,0 +1,18 @@
+# Raw datasets (too large for GitHub)
+data/
+archive/
+credits.csv/
+*.csv
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
