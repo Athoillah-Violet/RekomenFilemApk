@@ -12,84 +12,93 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 MODEL_DIR = Path("model")
 
-BG_CREAM = "#F7F0E1"
-CARD_IVORY = "#FFFAF0"
-ACCENT_BURGUNDY = "#8C2F39"
-ACCENT_GOLD = "#B8863B"
-TEXT_BROWN = "#4A3428"
-TEXT_MUTED = "#6E5243"
+BG_MAIN = "#FFFFFF"
+CARD_SURFACE = "#F5F5F5"
+HEADER_DARK = "#202020"
+ACCENT_RED = "#E62429"
+ACCENT_RED_DARK = "#C81D22"
+BORDER_LIGHT = "#E0E0E0"
+TEXT_DARK = "#151515"
+TEXT_MUTED = "#666666"
 
 
 def apply_cinema_theme() -> None:
-    """Apply classic cinema styling with warm cream, ivory, burgundy, gold, and brown."""
+    """Apply clean editorial dark-header, white-surface, and red-accent styling."""
     st.markdown(
         f"""
         <style>
         .stApp {{
-            background-color: {BG_CREAM};
-            color: {TEXT_BROWN};
+            background-color: {BG_MAIN};
+            color: {TEXT_DARK};
         }}
         .block-container {{
             max-width: 980px;
-            padding-top: 1.75rem;
+            padding-top: 1.5rem;
             padding-bottom: 2.5rem;
         }}
         h1, h2, h3, h4, p, li, label, span, div {{
-            color: {TEXT_BROWN};
+            color: {TEXT_DARK};
         }}
         .cinema-hero {{
-            background-color: {CARD_IVORY};
-            border: 1.5px solid {ACCENT_GOLD};
-            border-left: 6px solid {ACCENT_BURGUNDY};
-            border-radius: 10px;
-            padding: 1.15rem 1.35rem;
+            background: linear-gradient(135deg, {HEADER_DARK} 0%, #2B2B2B 100%);
+            border-bottom: 4px solid {ACCENT_RED};
+            border-radius: 4px;
+            padding: 1.25rem 1.4rem;
             margin-bottom: 0.9rem;
         }}
         .cinema-hero h1 {{
-            color: {ACCENT_BURGUNDY};
+            color: #FFFFFF;
             font-size: 1.85rem;
-            margin: 0 0 0.4rem 0;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            margin: 0 0 0.45rem 0;
         }}
         .cinema-hero p {{
-            color: {TEXT_BROWN};
-            font-size: 0.98rem;
+            color: #E0E0E0;
+            font-size: 0.96rem;
             line-height: 1.55;
             margin: 0;
         }}
         .cinema-card {{
-            background-color: {CARD_IVORY};
-            border: 1px solid {ACCENT_GOLD};
-            border-radius: 8px;
+            background-color: {CARD_SURFACE};
+            border: 1px solid {BORDER_LIGHT};
+            border-radius: 4px;
             padding: 0.85rem 1rem;
             margin-bottom: 0.75rem;
         }}
         .flow-box {{
-            background-color: {BG_CREAM};
-            border: 1px solid {ACCENT_GOLD};
-            border-radius: 8px;
+            background-color: {CARD_SURFACE};
+            border: 1px solid {BORDER_LIGHT};
+            border-left: 4px solid {ACCENT_RED};
+            border-radius: 4px;
             padding: 0.75rem 0.9rem;
             font-size: 0.9rem;
             line-height: 1.55;
-            color: {TEXT_BROWN};
+            color: {TEXT_DARK};
         }}
         div.stButton > button {{
-            background-color: {CARD_IVORY};
-            color: {ACCENT_BURGUNDY};
-            border: 1px solid {ACCENT_GOLD};
-            border-radius: 999px;
-            padding: 0.3rem 0.95rem;
-            font-size: 0.86rem;
-            font-weight: 600;
+            background-color: {HEADER_DARK};
+            color: #FFFFFF;
+            border: 1px solid {HEADER_DARK};
+            border-radius: 4px;
+            padding: 0.32rem 0.95rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }}
+        div.stButton > button p, div.stButton > button span {{
+            color: #FFFFFF;
         }}
         div.stButton > button:hover {{
-            background-color: {ACCENT_BURGUNDY};
-            color: {CARD_IVORY};
-            border-color: {ACCENT_BURGUNDY};
+            background-color: {ACCENT_RED};
+            color: #FFFFFF;
+            border-color: {ACCENT_RED};
         }}
         div[data-testid="stMetric"] {{
-            background-color: {CARD_IVORY};
-            border: 1px solid {ACCENT_GOLD};
-            border-radius: 8px;
+            background-color: {CARD_SURFACE};
+            border: 1px solid {BORDER_LIGHT};
+            border-top: 3px solid {ACCENT_RED};
+            border-radius: 4px;
             padding: 0.75rem 0.9rem;
         }}
         div[data-testid="stMetricLabel"] p {{
@@ -97,31 +106,32 @@ def apply_cinema_theme() -> None:
             font-weight: 600;
         }}
         div[data-testid="stMetricValue"] {{
-            color: {ACCENT_BURGUNDY};
+            color: {ACCENT_RED};
         }}
         div[data-testid="stExpander"] {{
-            background-color: {CARD_IVORY};
-            border: 1px solid {ACCENT_GOLD};
-            border-radius: 8px;
+            background-color: {CARD_SURFACE};
+            border: 1px solid {BORDER_LIGHT};
+            border-radius: 4px;
         }}
         button[data-baseweb="tab"] {{
-            color: {TEXT_BROWN};
-            font-weight: 600;
+            color: {TEXT_MUTED};
+            font-weight: 700;
         }}
         button[data-baseweb="tab"][aria-selected="true"] {{
-            color: {ACCENT_BURGUNDY};
-            border-bottom-color: {ACCENT_BURGUNDY};
+            color: {ACCENT_RED};
+            border-bottom-color: {ACCENT_RED};
         }}
         div[data-testid="stAlert"] {{
-            background-color: {CARD_IVORY};
-            border: 1px solid {ACCENT_GOLD};
-            color: {TEXT_BROWN};
+            background-color: {CARD_SURFACE};
+            border: 1px solid {BORDER_LIGHT};
+            border-left: 4px solid {ACCENT_RED};
+            color: {TEXT_DARK};
         }}
         @media (max-width: 640px) {{
             .block-container {{
                 padding-left: 0.9rem;
                 padding-right: 0.9rem;
-                padding-top: 1.1rem;
+                padding-top: 1rem;
             }}
             .cinema-hero h1 {{
                 font-size: 1.45rem;
@@ -229,22 +239,22 @@ def get_user_recommendations(
 
 
 def build_epoch_error_figure(eval_results: dict):
-    """Render epoch RMSE curves using the warm cinema palette (no black colors)."""
+    """Render epoch RMSE curves matching the dark-header, white-surface, red-accent theme."""
     val_curves: dict = eval_results.get("val_curves", {})
     train_history: list[float] = eval_results.get("train_rmse_history", [])
 
-    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2), facecolor=BG_CREAM)
-    palette = [ACCENT_GOLD, ACCENT_BURGUNDY, "#6E5243"]
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2), facecolor=BG_MAIN)
+    palette = ["#5A6270", ACCENT_RED, HEADER_DARK]
 
     for ax in axes:
-        ax.set_facecolor(CARD_IVORY)
-        ax.tick_params(colors=TEXT_BROWN, labelsize=9)
-        ax.xaxis.label.set_color(TEXT_BROWN)
-        ax.yaxis.label.set_color(TEXT_BROWN)
-        ax.title.set_color(ACCENT_BURGUNDY)
+        ax.set_facecolor(CARD_SURFACE)
+        ax.tick_params(colors=TEXT_DARK, labelsize=9)
+        ax.xaxis.label.set_color(TEXT_DARK)
+        ax.yaxis.label.set_color(TEXT_DARK)
+        ax.title.set_color(HEADER_DARK)
         for spine in ax.spines.values():
-            spine.set_color(ACCENT_GOLD)
-        ax.grid(True, color=ACCENT_GOLD, alpha=0.25, linestyle="--")
+            spine.set_color(BORDER_LIGHT)
+        ax.grid(True, color=BORDER_LIGHT, alpha=0.8, linestyle="--")
 
     for idx, (n_factors, curve) in enumerate(val_curves.items()):
         epochs = range(1, len(curve) + 1)
@@ -261,9 +271,9 @@ def build_epoch_error_figure(eval_results: dict):
     axes[0].set_title("Validasi RMSE per Epoch", fontsize=11, fontweight="bold")
     axes[0].set_xlabel("Epoch")
     axes[0].set_ylabel("RMSE")
-    legend = axes[0].legend(facecolor=CARD_IVORY, edgecolor=ACCENT_GOLD, fontsize=8.5)
+    legend = axes[0].legend(facecolor=BG_MAIN, edgecolor=BORDER_LIGHT, fontsize=8.5)
     for text in legend.get_texts():
-        text.set_color(TEXT_BROWN)
+        text.set_color(TEXT_DARK)
 
     final_epochs = range(1, len(train_history) + 1)
     axes[1].plot(
@@ -272,7 +282,7 @@ def build_epoch_error_figure(eval_results: dict):
         marker="o",
         markersize=4,
         linewidth=2.2,
-        color=ACCENT_BURGUNDY,
+        color=ACCENT_RED,
     )
     axes[1].set_title("RMSE Latih per Epoch (Model Final)", fontsize=11, fontweight="bold")
     axes[1].set_xlabel("Epoch")
