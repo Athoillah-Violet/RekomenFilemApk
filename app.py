@@ -474,16 +474,47 @@ def render_interactive_onboarding(artifacts: dict) -> None:
             ),
         },
         "tab_eval": {
-            "badge": "Evaluasi Model • RMSE & MAE",
+            "badge": "Evaluasi Model • Ringkasan",
             "title": "Mengukur Akurasi Model",
             "body": (
                 f"Data rating dibagi <b>80% latih ({n_train:,})</b> dan <b>20% uji ({n_test:,})</b>. "
-                "<b>RMSE</b> & <b>MAE</b> adalah <b>ukuran evaluasi</b> (bukan algoritma)—makin kecil makin akurat.<br><br>"
-                f"Dibanding <b>Baseline</b> tebakan rata-rata (<code>{mean_rating:.4f}</code>: "
-                f"RMSE <code>{baseline['rmse']:.4f}</code>, MAE <code>{baseline['mae']:.4f}</code>), "
-                f"model <b>Matrix Factorization SGD</b> (<code>factors={best_params['n_factors']}</code>, "
-                f"<code>epochs={best_params['n_epochs']}</code>) mencapai "
-                f"<b>RMSE <code>{model_test['rmse']:.4f}</code></b> & <b>MAE <code>{model_test['mae']:.4f}</code></b>."
+                "Sentuh/klik <b>kartu angka</b>, <b>grafik</b>, atau <b>tabel tuning</b> di bawah "
+                "untuk melihat penjelasan masing-masing bagian (masing-masing muncul 1x per refresh)."
+            ),
+        },
+        "eval_metrics": {
+            "badge": "Evaluasi • Arti Angka RMSE & MAE",
+            "title": "Cara Membaca Angka Baseline vs Model",
+            "body": (
+                f"<b>Baseline ({mean_rating:.4f})</b> adalah tebakan paling polos (selalu menebak rata-rata rating latih): "
+                f"error-nya <b>RMSE <code>{baseline['rmse']:.4f}</code></b> & <b>MAE <code>{baseline['mae']:.4f}</code></b>.<br><br>"
+                f"<b>Model Matrix Factorization SGD</b> jauh lebih akurat: <b>RMSE <code>{model_test['rmse']:.4f}</code></b> "
+                f"(turun <code>-{baseline['rmse'] - model_test['rmse']:.4f}</code>) dan "
+                f"<b>MAE <code>{model_test['mae']:.4f}</code></b> (turun <code>-{baseline['mae'] - model_test['mae']:.4f}</code>).<br><br>"
+                "<b>Bedanya:</b> <b>MAE</b> = rata-rata selisih bintang biasa, sedangkan <b>RMSE</b> memberi hukuman "
+                "lebih besar jika ada tebakan yang meleset jauh. <i>Makin kecil nilainya, makin baik!</i>"
+            ),
+        },
+        "eval_chart": {
+            "badge": "Evaluasi • Grafik Error per Epoch",
+            "title": "Cara Membaca Grafik Kiri & Kanan",
+            "body": (
+                "<b>Grafik Kiri (Validasi RMSE):</b> membandingkan 3 ukuran faktor (<code>10, 20, 40</code>) "
+                "selama latihan. Error turun cepat di awal, lalu mulai naik tipis setelah ~15–25 epoch "
+                "(tanda mulai <i>overfitting</i> / terlalu menghafal data latih).<br><br>"
+                f"<b>Grafik Kanan (Model Final):</b> menunjukkan penurunan error latih dari epoch 1 sampai "
+                f"epoch {best_params['n_epochs']} pada konfigurasi terbaik (<code>factors={best_params['n_factors']}</code>)."
+            ),
+        },
+        "eval_tuning": {
+            "badge": "Evaluasi • Tuning Hyperparameter",
+            "title": "Cara Membaca Tabel Tuning",
+            "body": (
+                "Tabel ini adalah hasil uji coba kombinasi <b>Jumlah Faktor</b> (banyaknya ciri selera tersembunyi) "
+                "dan <b>Epoch</b> (berapa kali model membaca ulang data latih) memakai <b>data validasi</b>.<br><br>"
+                f"Kombinasi dengan <b>Validasi RMSE terkecil</b> dipilih sebagai model final "
+                f"(<code>factors={best_params['n_factors']}, epochs={best_params['n_epochs']}</code>) "
+                "sebelum diuji sekali pada 20% data uji."
             ),
         },
     }
@@ -704,6 +735,27 @@ def render_interactive_onboarding(artifacts: dict) -> None:
                         }}
                         if (txt.includes("Evaluasi Model")) {{
                             showCoachmark("tab_eval", tabBtn);
+                            return;
+                        }}
+                    }}
+
+                    const metricCard = target.closest('[data-testid="stMetric"]');
+                    if (metricCard) {{
+                        showCoachmark("eval_metrics", metricCard);
+                        return;
+                    }}
+
+                    const chartImg = target.closest('[data-testid="stImage"]');
+                    if (chartImg) {{
+                        showCoachmark("eval_chart", chartImg);
+                        return;
+                    }}
+
+                    const dataFrameEl = target.closest('[data-testid="stDataFrame"]');
+                    if (dataFrameEl) {{
+                        const activeTab = parentDoc.querySelector('button[data-baseweb="tab"][aria-selected="true"]');
+                        if (activeTab && (activeTab.innerText || "").includes("Evaluasi Model")) {{
+                            showCoachmark("eval_tuning", dataFrameEl);
                             return;
                         }}
                     }}
