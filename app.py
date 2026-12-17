@@ -47,14 +47,14 @@ def apply_cinema_theme() -> None:
             margin-bottom: 0.9rem;
         }}
         .cinema-hero h1 {{
-            color: #FFFFFF;
+            color: #FFFFFF !important;
             font-size: 1.85rem;
             font-weight: 800;
             letter-spacing: 0.02em;
             margin: 0 0 0.45rem 0;
         }}
         .cinema-hero p {{
-            color: #E0E0E0;
+            color: #E0E0E0 !important;
             font-size: 0.96rem;
             line-height: 1.55;
             margin: 0;
@@ -87,7 +87,7 @@ def apply_cinema_theme() -> None:
             letter-spacing: 0.02em;
         }}
         div.stButton > button p, div.stButton > button span {{
-            color: #FFFFFF;
+            color: #FFFFFF !important;
         }}
         div.stButton > button:hover {{
             background-color: {ACCENT_RED};
