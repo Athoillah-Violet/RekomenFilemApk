@@ -36,9 +36,6 @@ def apply_cinema_theme() -> None:
             padding-top: 1.5rem;
             padding-bottom: 2.5rem;
         }}
-        h1, h2, h3, h4, p, li, label, span, div {{
-            color: {TEXT_DARK};
-        }}
         .cinema-hero {{
             background: linear-gradient(135deg, {HEADER_DARK} 0%, #2B2B2B 100%);
             border-bottom: 4px solid {ACCENT_RED};
@@ -431,8 +428,10 @@ def main() -> None:
     st.markdown(
         """
         <div class="cinema-hero">
-            <h1>🎬 Sistem Rekomendasi Film</h1>
-            <p>
+            <h1 style="color: #FFFFFF !important; margin: 0 0 0.45rem 0; font-size: 1.85rem; font-weight: 800;">
+                🎬 Sistem Rekomendasi Film
+            </h1>
+            <p style="color: #E0E0E0 !important; margin: 0; font-size: 0.96rem; line-height: 1.55;">
                 Aplikasi ini membantu Anda menemukan film serupa berdasarkan sinopsis, genre,
                 dan kata kunci, serta memprediksi film pilihan sesuai riwayat rating pengguna.
                 Seluruh model dilatih mandiri dari dataset film dan dimuat langsung tanpa melatih ulang.
