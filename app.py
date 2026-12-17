@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 from scipy import sparse
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -413,6 +414,313 @@ def show_user_guide(artifacts: dict) -> None:
     )
 
 
+def render_interactive_onboarding(artifacts: dict) -> None:
+    """Attach one-time-per-refresh interactive coach-mark popups when users touch features."""
+    movies_count = len(artifacts["movies_df"])
+    users_count = len(artifacts["user_to_idx"])
+    eval_results = artifacts["eval_results"]
+    n_train = eval_results["n_train"]
+    n_test = eval_results["n_test"]
+    total_ratings = n_train + n_test
+    baseline = eval_results["baseline"]
+    model_test = eval_results["model_test"]
+    best_params = eval_results["best_params"]
+    mean_rating = eval_results["baseline_mean_rating"]
+    tfidf_shape = artifacts["tfidf_matrix"].shape
+
+    steps_payload = {
+        "select_movie": {
+            "badge": "Content-Based • TF-IDF & Cosine Similarity",
+            "title": "Pilih Film Favorit Anda",
+            "body": (
+                f"Ketik atau pilih judul film dari <b>{movies_count:,} film</b> yang tersedia. "
+                "Sistem langsung mencari <b>10 film termirip</b> berdasarkan sinopsis, genre, dan keyword.<br><br>"
+                "<b>Algoritma:</b> <b>TF-IDF</b> (membobot kata khas seperti <i>'mainan'</i> pada matriks "
+                f"<code>{tfidf_shape[0]:,} × {tfidf_shape[1]:,}</code>) dan <b>Cosine Similarity</b> "
+                "(menghitung kemiripan arah antar film).<br>"
+                "<b>Skor Kemiripan:</b> bernilai <code>0.00–1.00</code> (makin mendekati 1.00 makin mirip). "
+                "Semua model dilatih sendiri dengan Python, bukan memanggil API AI."
+            ),
+        },
+        "expander_synopsis": {
+            "badge": "Knowledge Base • Data Kaggle",
+            "title": "Sinopsis & Data yang Dipelajari",
+            "body": (
+                "Di sini Anda bisa membaca sinopsis film pilihan. Data berasal dari <b>The Movies Dataset (Kaggle)</b> "
+                f"yang sudah dibersihkan menjadi <b>{movies_count:,} film</b>, <b>{users_count:,} user</b>, "
+                f"dan <b>{total_ratings:,} rating</b> (ID tidak valid & duplikat dibuang, sinopsis kosong diisi, "
+                "genre & keyword diekstrak)."
+            ),
+        },
+        "tab_user": {
+            "badge": "Kategori: Learning (Matrix Factorization + SGD)",
+            "title": "Rekomendasi Personal untuk User",
+            "body": (
+                "Berbeda dengan <b>Searching</b> (hanya mencocokkan kata kunci), sistem ini memakai kategori "
+                "<b>Learning</b>: belajar pola selera dari data rating.<br><br>"
+                "<b>Algoritma utama:</b> <b>Matrix Factorization</b> (mempelajari ciri tersembunyi user & film) "
+                "yang dilatih dengan <b>SGD (Stochastic Gradient Descent)</b>—mengoreksi tebakan selangkah demi selangkah.<br>"
+                "<b>Keterbatasan:</b> user baru yang belum punya rating (<i>cold-start</i>) belum bisa dipersonalisasi."
+            ),
+        },
+        "select_user": {
+            "badge": "Cara Pakai • Prediksi Rating",
+            "title": "Pilih ID Pengguna",
+            "body": (
+                "Pilih salah satu ID user untuk melihat <b>10 film yang belum pernah ia rating</b> "
+                "dengan perkiraan skor tertinggi.<br><br>"
+                "<b>Prediksi Rating:</b> berada pada skala <code>0.50–5.00</code>, dihitung dari rata-rata global, "
+                "bias user, bias film, dan faktor laten hasil pelatihan mandiri (tanpa API AI)."
+            ),
+        },
+        "tab_eval": {
+            "badge": "Evaluasi Model • RMSE & MAE",
+            "title": "Mengukur Akurasi Model",
+            "body": (
+                f"Data rating dibagi <b>80% latih ({n_train:,})</b> dan <b>20% uji ({n_test:,})</b>. "
+                "<b>RMSE</b> & <b>MAE</b> adalah <b>ukuran evaluasi</b> (bukan algoritma)—makin kecil makin akurat.<br><br>"
+                f"Dibanding <b>Baseline</b> tebakan rata-rata (<code>{mean_rating:.4f}</code>: "
+                f"RMSE <code>{baseline['rmse']:.4f}</code>, MAE <code>{baseline['mae']:.4f}</code>), "
+                f"model <b>Matrix Factorization SGD</b> (<code>factors={best_params['n_factors']}</code>, "
+                f"<code>epochs={best_params['n_epochs']}</code>) mencapai "
+                f"<b>RMSE <code>{model_test['rmse']:.4f}</code></b> & <b>MAE <code>{model_test['mae']:.4f}</code></b>."
+            ),
+        },
+    }
+
+    steps_json = json.dumps(steps_payload, ensure_ascii=False)
+
+    components.html(
+        f"""
+        <script>
+        (function() {{
+            let parentWin, parentDoc;
+            try {{
+                parentWin = window.parent;
+                parentDoc = parentWin.document;
+            }} catch (err) {{
+                return;
+            }}
+
+            const STEPS = {steps_json};
+            parentWin.__rekomenOnboardingSteps = STEPS;
+
+            if (!parentWin.__rekomenSeenCoachmarks) {{
+                parentWin.__rekomenSeenCoachmarks = new Set();
+            }}
+
+            function ensureStyle() {{
+                if (parentDoc.getElementById("rekomen-coachmark-style")) return;
+                const style = parentDoc.createElement("style");
+                style.id = "rekomen-coachmark-style";
+                style.textContent = `
+                    #rekomen-coachmark-popup {{
+                        position: fixed;
+                        z-index: 999999;
+                        width: min(360px, calc(100vw - 24px));
+                        background: #FFFFFF;
+                        border: 1.5px solid #202020;
+                        border-top: 4px solid #E62429;
+                        border-radius: 6px;
+                        box-shadow: 0 12px 30px rgba(21, 21, 21, 0.22);
+                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                        color: #151515;
+                        overflow: hidden;
+                        animation: rekomenFadeIn 0.16s ease-out;
+                    }}
+                    @keyframes rekomenFadeIn {{
+                        from {{ opacity: 0; transform: translateY(6px); }}
+                        to {{ opacity: 1; transform: translateY(0); }}
+                    }}
+                    #rekomen-coachmark-popup .rc-head {{
+                        background: #202020;
+                        color: #FFFFFF;
+                        padding: 8px 12px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 8px;
+                    }}
+                    #rekomen-coachmark-popup .rc-badge {{
+                        font-size: 11px;
+                        font-weight: 700;
+                        color: #FFFFFF;
+                        background: #E62429;
+                        padding: 2px 7px;
+                        border-radius: 3px;
+                        letter-spacing: 0.02em;
+                    }}
+                    #rekomen-coachmark-popup .rc-close {{
+                        background: transparent;
+                        border: none;
+                        color: #E0E0E0;
+                        font-size: 18px;
+                        line-height: 1;
+                        cursor: pointer;
+                        padding: 0 4px;
+                    }}
+                    #rekomen-coachmark-popup .rc-close:hover {{
+                        color: #FFFFFF;
+                    }}
+                    #rekomen-coachmark-popup .rc-body {{
+                        padding: 12px 14px;
+                        font-size: 13px;
+                        line-height: 1.5;
+                        color: #151515;
+                    }}
+                    #rekomen-coachmark-popup .rc-title {{
+                        font-size: 15px;
+                        font-weight: 800;
+                        color: #151515;
+                        margin: 0 0 6px 0;
+                    }}
+                    #rekomen-coachmark-popup .rc-body code {{
+                        background: #F5F5F5;
+                        color: #E62429;
+                        padding: 1px 4px;
+                        border-radius: 3px;
+                        font-size: 12px;
+                    }}
+                    #rekomen-coachmark-popup .rc-foot {{
+                        padding: 8px 14px 12px;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        gap: 8px;
+                    }}
+                    #rekomen-coachmark-popup .rc-hint {{
+                        font-size: 11px;
+                        color: #666666;
+                    }}
+                    #rekomen-coachmark-popup .rc-btn {{
+                        background: #E62429;
+                        color: #FFFFFF;
+                        border: none;
+                        border-radius: 4px;
+                        padding: 6px 14px;
+                        font-size: 12.5px;
+                        font-weight: 700;
+                        cursor: pointer;
+                    }}
+                    #rekomen-coachmark-popup .rc-btn:hover {{
+                        background: #C81D22;
+                    }}
+                `;
+                parentDoc.head.appendChild(style);
+            }}
+
+            function closePopup() {{
+                const existing = parentDoc.getElementById("rekomen-coachmark-popup");
+                if (existing) existing.remove();
+            }}
+
+            function showCoachmark(stepKey, anchorEl) {{
+                const seen = parentWin.__rekomenSeenCoachmarks;
+                const steps = parentWin.__rekomenOnboardingSteps;
+                if (!steps || !steps[stepKey] || seen.has(stepKey)) return;
+
+                seen.add(stepKey);
+                ensureStyle();
+                closePopup();
+
+                const data = steps[stepKey];
+                const popup = parentDoc.createElement("div");
+                popup.id = "rekomen-coachmark-popup";
+                popup.innerHTML = `
+                    <div class="rc-head">
+                        <span class="rc-badge">${{data.badge}}</span>
+                        <button class="rc-close" type="button" aria-label="Tutup">&times;</button>
+                    </div>
+                    <div class="rc-body">
+                        <div class="rc-title">${{data.title}}</div>
+                        <div>${{data.body}}</div>
+                    </div>
+                    <div class="rc-foot">
+                        <span class="rc-hint">Muncul sekali per refresh</span>
+                        <button class="rc-btn" type="button">Mengerti</button>
+                    </div>
+                `;
+
+                parentDoc.body.appendChild(popup);
+
+                const rect = anchorEl.getBoundingClientRect();
+                const pRect = popup.getBoundingClientRect();
+                const vw = parentWin.innerWidth || parentDoc.documentElement.clientWidth;
+                const vh = parentWin.innerHeight || parentDoc.documentElement.clientHeight;
+
+                let top = rect.bottom + 10;
+                if (top + pRect.height > vh - 12) {{
+                    top = Math.max(12, rect.top - pRect.height - 10);
+                }}
+                let left = rect.left;
+                if (left + pRect.width > vw - 12) {{
+                    left = Math.max(12, vw - pRect.width - 12);
+                }}
+                left = Math.max(12, left);
+
+                popup.style.top = top + "px";
+                popup.style.left = left + "px";
+
+                popup.querySelector(".rc-close").addEventListener("click", closePopup);
+                popup.querySelector(".rc-btn").addEventListener("click", closePopup);
+            }}
+
+            if (!parentWin.__rekomenOnboardingAttached) {{
+                parentWin.__rekomenOnboardingAttached = true;
+
+                const handleInteract = function(ev) {{
+                    const target = ev.target;
+                    if (!target || !target.closest) return;
+                    if (target.closest("#rekomen-coachmark-popup")) return;
+
+                    const selectbox = target.closest('[data-testid="stSelectbox"]');
+                    if (selectbox) {{
+                        const txt = selectbox.innerText || "";
+                        if (txt.includes("Pilih Film")) {{
+                            showCoachmark("select_movie", selectbox);
+                            return;
+                        }}
+                        if (txt.includes("Pilih ID User")) {{
+                            showCoachmark("select_user", selectbox);
+                            return;
+                        }}
+                    }}
+
+                    const expander = target.closest('[data-testid="stExpander"]');
+                    if (expander) {{
+                        const txt = expander.innerText || "";
+                        if (txt.includes("Sinopsis film yang dipilih")) {{
+                            showCoachmark("expander_synopsis", expander);
+                            return;
+                        }}
+                    }}
+
+                    const tabBtn = target.closest('button[data-baseweb="tab"]');
+                    if (tabBtn) {{
+                        const txt = tabBtn.innerText || "";
+                        if (txt.includes("Rekomendasi untuk User")) {{
+                            showCoachmark("tab_user", tabBtn);
+                            return;
+                        }}
+                        if (txt.includes("Evaluasi Model")) {{
+                            showCoachmark("tab_eval", tabBtn);
+                            return;
+                        }}
+                    }}
+                }};
+
+                parentDoc.addEventListener("pointerdown", handleInteract, true);
+                parentDoc.addEventListener("keydown", function(ev) {{
+                    if (ev.key === "Escape") closePopup();
+                }}, true);
+            }}
+        }})();
+        </script>
+        """,
+        height=0,
+    )
+
+
 def main() -> None:
     st.set_page_config(
         page_title="Sistem Rekomendasi Film",
@@ -563,6 +871,8 @@ def main() -> None:
         tuning_df = pd.DataFrame(eval_results["tuning_results"])
         tuning_df.columns = ["Jumlah Faktor", "Epoch", "Validasi RMSE", "Validasi MAE"]
         st.dataframe(tuning_df, width="stretch", hide_index=True)
+
+    render_interactive_onboarding(artifacts)
 
 
 if __name__ == "__main__":
